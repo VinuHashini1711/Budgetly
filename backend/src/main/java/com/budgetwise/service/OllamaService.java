@@ -27,7 +27,7 @@ public class OllamaService {
 
     public OllamaService(
             @Value("${ollama.base-url:http://localhost:11434}") String baseUrl,
-            @Value("${ollama.model:llama3.2:1b}") String model, // default set to installed model
+            @Value("${ollama.model:llama3.2:3b}") String model, // updated to 3b for better performance
             @Value("${ollama.timeout:120000}") int timeout
     ) {
         this.model = model;

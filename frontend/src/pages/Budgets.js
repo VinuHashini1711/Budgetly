@@ -100,18 +100,28 @@ export default function Budgets(){
 
     setLoading(true);
     try {
+      // Ensure budgets include start and end dates (use current month's first and last day)
+      const today = new Date();
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      const startDateIso = firstDay.toISOString().split('T')[0];
+      const endDateIso = lastDay.toISOString().split('T')[0];
       if (editing) {
         // Update budget
         await axios.put(`/api/budgets/${editing}`, {
           category: form.category,
-          amount: Number(form.amount)
+          amount: Number(form.amount),
+          startDate: startDateIso,
+          endDate: endDateIso
         });
         alert('Budget updated successfully');
       } else {
         // Create new budget
         await axios.post('/api/budgets', {
           category: form.category,
-          amount: Number(form.amount)
+          amount: Number(form.amount),
+          startDate: startDateIso,
+          endDate: endDateIso
         });
         alert('Budget created successfully');
       }

@@ -29,14 +29,29 @@ function AppContent() {
   // Pages where Sidebar should be hidden
   const noSidebarRoutes = ['/login', '/register', '/welcome', '/reset-password', '/', '/home'];
 
-  // Force redirect to Welcome/Home page unless user is authenticated
-  // If not authenticated, ALWAYS redirect to home (/) first
+  // Check if user has seen the welcome page
+  const hasSeenWelcome = sessionStorage.getItem('welcomed') === 'true';
+
+  // Force redirect logic for unauthenticated users
   if (!user && location.pathname !== '/' && location.pathname !== '/login' && location.pathname !== '/register' && location.pathname !== '/reset-password') {
+    // If they haven't seen welcome, send them there
+    if (!hasSeenWelcome) {
+      return (
+        <div className="app">
+          <div className="container">
+            <Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </div>
+      );
+    }
+    // If they have seen welcome but not logged in, send to login
     return (
       <div className="app">
         <div className="container">
           <Routes>
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </div>
       </div>
@@ -53,13 +68,17 @@ function AppContent() {
 
       <div className="container">
         <Routes>
-          {/* Root path - Shows Welcome if not authenticated, Home if authenticated */}
+          {/* Root path - Shows Welcome page for first-time visitors */}
           <Route
             path="/"
             element={
-              user
-                ? <Navigate to="/home" replace />
-                : <Welcome />
+              user ? (
+                <Navigate to="/home" replace />
+              ) : hasSeenWelcome ? (
+                <Navigate to="/login" replace />
+              ) : (
+                <Welcome />
+              )
             }
           />
 

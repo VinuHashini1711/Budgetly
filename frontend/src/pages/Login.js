@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from '../api/axios';
@@ -13,20 +13,42 @@ export default function Login() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetSuccess, setResetSuccess] = useState('');
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
+
+  // If user is already logged in, redirect to home
+  useEffect(() => {
+    if (user) {
+      navigate('/home', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const res = await login(identifier, password);
-    setLoading(false);
-    if (res.error) {
-      setError(res.error);
-      return;
+    
+    try {
+      const res = await login(identifier, password);
+      
+      if (!res.success) {
+        setLoading(false);
+        setError(res.error || 'Login failed');
+        return;
+      }
+      
+      // Verify user data was returned and saved to localStorage
+      if (res.user && localStorage.getItem('bw_token')) {
+        // Navigate immediately - ProtectedRoute will use localStorage
+        navigate('/home', { replace: true });
+      } else {
+        setLoading(false);
+        setError('Login failed - please try again');
+      }
+    } catch (error) {
+      setLoading(false);
+      setError('An error occurred during login');
     }
-    navigate('/home');
   };
 
   const handleForgotPassword = async (e) => {

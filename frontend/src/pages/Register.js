@@ -18,8 +18,15 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
+
+  // If user is already logged in, redirect to home
+  useEffect(() => {
+    if (user) {
+      navigate('/home', { replace: true });
+    }
+  }, [user, navigate]);
 
   useEffect(() => {
     generateCaptcha();
@@ -80,9 +87,14 @@ export default function Register() {
       return;
     }
 
-    // ✅ Registration Success
-    setSuccessMsg(res.data?.message || 'Registration successful!');
-    setTimeout(() => navigate('/login'), 1500);
+    // ✅ Registration Success - verify data before navigating
+    if (res.user && localStorage.getItem('bw_token')) {
+      // Navigate immediately - ProtectedRoute will use localStorage
+      navigate('/home', { replace: true });
+    } else {
+      setError('Registration succeeded but login failed - please login manually');
+      setTimeout(() => navigate('/login'), 2000);
+    }
   };
 
   const togglePasswordVisibility = (field) => {

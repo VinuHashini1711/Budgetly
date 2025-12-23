@@ -66,11 +66,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     System.out.println("Authenticated user: " + identifier);
                 } else {
                     System.out.println("Invalid or expired JWT for: " + identifier);
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\":\"Invalid or expired token. Please login again.\"}");
+                    return;
                 }
             }
 
         } catch (Exception ex) {
             System.out.println("JWT processing error: " + ex.getMessage());
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\":\"Authentication failed: " + ex.getMessage().replace("\"", "'") + ". Please login again.\"}");
+            return;
         }
 
         // Continue to next filter or controller

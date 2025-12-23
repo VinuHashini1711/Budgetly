@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import axios from 'axios';
+import axios from '../api/axios';
 
 const API_BASE_URL = '/api/auth';
 const AuthContext = createContext();
@@ -20,18 +20,17 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const token = localStorage.getItem('bw_token');
-    if (token && !user) {
-      const raw = localStorage.getItem('bw_user');
-      if (raw && raw !== 'undefined' && raw !== 'null') {
-        try {
-          setUser(JSON.parse(raw));
-        } catch (err) {
-          localStorage.removeItem('bw_user');
-          localStorage.removeItem('bw_token');
-        }
+    const raw = localStorage.getItem('bw_user');
+    
+    if (token && raw && raw !== 'undefined' && raw !== 'null' && !user) {
+      try {
+        setUser(JSON.parse(raw));
+      } catch (err) {
+        localStorage.removeItem('bw_user');
+        localStorage.removeItem('bw_token');
       }
     }
-  }, [user]);
+  }, []);
 
   // --- LOGIN ---
   const login = async (emailOrUsername, password) => {
@@ -50,12 +49,19 @@ export function AuthProvider({ children }) {
           message,
           joinDate: new Date().toLocaleString('default', { month: 'short', year: 'numeric' }),
         };
+        
+        // Save to localStorage first
         localStorage.setItem('bw_token', token);
         localStorage.setItem('bw_user', JSON.stringify(loggedUser));
+        
+        // Then update state - this will trigger re-renders
         setUser(loggedUser);
+        
+        // Return immediately with user data - don't wait for state update
+        return { success: true, token, user: loggedUser };
       }
 
-      return { success: true, token };
+      return { success: false, error: 'Invalid response from server' };
     } catch (err) {
       console.error('Login failed:', err.response?.data || err.message);
       return {
@@ -80,20 +86,25 @@ export function AuthProvider({ children }) {
 
       if (token && username && email) {
         const newUser = { username, email };
+        
+        // Save to localStorage first
         localStorage.setItem('bw_token', token);
         localStorage.setItem('bw_user', JSON.stringify(newUser));
+        
+        // Then update state
         setUser(newUser);
-
-        // ✅ User feedback
-        alert(message || 'Registration successful!');
+        
+        // Return immediately with user data
+        return { success: true, data: res.data, user: newUser };
       }
 
-      return { success: true, data: res.data };
+      return { success: false, error: 'Invalid response from server' };
     } catch (err) {
-      const errorMsg =
-        err.response?.data?.message || err.response?.data || 'Registration failed';
-      console.error('Registration failed:', errorMsg);
-      alert(errorMsg);
+      console.error('Registration failed:', err);
+      const errorMsg = err.response?.data?.message || 
+                       (typeof err.response?.data === 'string' ? err.response?.data : null) ||
+                       err.message || 
+                       'Registration failed';
       return {
         success: false,
         error: errorMsg,
@@ -115,19 +126,10 @@ export function AuthProvider({ children }) {
     } finally {
       localStorage.removeItem('bw_token');
       localStorage.removeItem('bw_user');
+      sessionStorage.removeItem('welcomed'); // Clear welcome flag on logout
       setUser(null);
     }
   };
-
-  // --- AUTO SET AUTH HEADER ---
-  useEffect(() => {
-    const token = localStorage.getItem('bw_token');
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, register }}>

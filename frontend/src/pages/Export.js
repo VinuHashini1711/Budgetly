@@ -1,3 +1,4 @@
+Export.js
 import React, { useState } from 'react';
 import axios from '../api/axios';
 import { useTheme } from '../context/ThemeContext';
@@ -18,7 +19,7 @@ export default function Export() {
     goals: true
   });
   const fileInputRef = React.useRef(null);
-  
+ 
   // Theme colors
   const textColor = isDarkMode ? '#e0e7ff' : '#1f2937';
   const secondaryTextColor = isDarkMode ? '#a0aec0' : '#6b7280';
@@ -213,9 +214,9 @@ export default function Export() {
       }
     } catch (error) {
       console.error('Error importing:', error);
-      
+     
       let errorMessage = 'Failed to import data. Please check the file format.';
-      
+     
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.response?.status === 400) {
@@ -227,7 +228,7 @@ export default function Export() {
       } else if (error.message === 'Network Error') {
         errorMessage = 'Network error. Please check your internet connection.';
       }
-      
+     
       alert(errorMessage);
     } finally {
       setImportLoading(false);
@@ -238,10 +239,10 @@ export default function Export() {
     <div style={{ padding: '24px', maxWidth: '1600px', margin: '0 auto' }}>
       {/* Enhanced Header */}
       <div className="page-title-card" style={{
-        background: isDarkMode 
+        background: isDarkMode
           ? 'linear-gradient(135deg, #2e1065 0%, #3b0764 25%, #4c1d95 50%, #5b21b6 75%, #6d28d9 100%)'
           : 'linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 25%, #c4b5fd 50%, #a78bfa 75%, #8b5cf6 100%)',
-        boxShadow: isDarkMode 
+        boxShadow: isDarkMode
           ? '0 10px 40px rgba(91, 33, 182, 0.3), 0 0 60px rgba(139, 92, 246, 0.1)'
           : '0 8px 32px rgba(139, 92, 246, 0.2), 0 0 60px rgba(167, 139, 250, 0.15)'
       }}>
@@ -252,7 +253,7 @@ export default function Export() {
           right: '-60px',
           width: '200px',
           height: '200px',
-          background: isDarkMode 
+          background: isDarkMode
             ? 'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(109, 40, 217, 0.2) 40%, transparent 70%)'
             : 'radial-gradient(circle, rgba(192, 132, 252, 0.5) 0%, rgba(167, 139, 250, 0.3) 40%, transparent 70%)',
           borderRadius: '50%',
@@ -265,7 +266,7 @@ export default function Export() {
           left: '10%',
           width: '150px',
           height: '150px',
-          background: isDarkMode 
+          background: isDarkMode
             ? 'radial-gradient(circle, rgba(124, 58, 237, 0.3) 0%, rgba(139, 92, 246, 0.15) 50%, transparent 70%)'
             : 'radial-gradient(circle, rgba(216, 180, 254, 0.6) 0%, rgba(196, 181, 253, 0.3) 50%, transparent 70%)',
           borderRadius: '50%',
@@ -278,7 +279,7 @@ export default function Export() {
           left: '60%',
           width: '100px',
           height: '100px',
-          background: isDarkMode 
+          background: isDarkMode
             ? 'radial-gradient(circle, rgba(167, 139, 250, 0.25) 0%, transparent 70%)'
             : 'radial-gradient(circle, rgba(233, 213, 255, 0.7) 0%, transparent 70%)',
           borderRadius: '50%',
@@ -308,7 +309,7 @@ export default function Export() {
           boxShadow: '0 0 8px 2px rgba(255,255,255,0.6)',
           animation: 'pulse 2.5s ease-in-out infinite 0.3s'
         }} />
-        
+       
         <div style={{ position: 'relative', zIndex: 1 }}>
           <h1 style={{
             fontSize: '28px',
@@ -319,7 +320,7 @@ export default function Export() {
             gap: '8px'
           }}>
             <span style={{
-              background: isDarkMode 
+              background: isDarkMode
                 ? 'linear-gradient(135deg, #ffffff 0%, #e9d5ff 50%, #d8b4fe 100%)'
                 : 'linear-gradient(135deg, #581c87 0%, #6b21a8 50%, #7c3aed 100%)',
               WebkitBackgroundClip: 'text',

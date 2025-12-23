@@ -53,6 +53,9 @@ export default function Home() {
 
   // Load budgets and goals
   useEffect(() => {
+    // Don't load data if user is not authenticated
+    if (!user) return;
+    
     const loadData = async () => {
       setLoading(true);
       try {
@@ -75,7 +78,7 @@ export default function Home() {
     }
     
     loadData();
-  }, [transactionContext]);
+  }, [user]); // Only depend on user, not transactionContext
 
   // Update time every minute
   useEffect(() => {

@@ -30,11 +30,11 @@ public class AuthController {
         } 
         catch (RuntimeException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new AuthResponse(null, null, null, "Registration failed: " + ex.getMessage()));
+                    .body(Map.of("message", ex.getMessage()));
         } 
         catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new AuthResponse(null, null, null, "Unexpected error: " + ex.getMessage()));
+                    .body(Map.of("message", "Unexpected error: " + ex.getMessage()));
         }
     }
 
@@ -47,11 +47,11 @@ public class AuthController {
         } 
         catch (RuntimeException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponse(null, null, null, "Login failed: " + ex.getMessage()));
+                    .body(Map.of("message", ex.getMessage()));
         } 
         catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new AuthResponse(null, null, null, "Unexpected error: " + ex.getMessage()));
+                    .body(Map.of("message", "Unexpected error: " + ex.getMessage()));
         }
     }
 
